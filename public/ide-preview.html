@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShelfSense — IDE Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #1e1e1e; color: #ccc; height: 100vh; overflow: hidden; }
+    .titlebar { background: #323233; height: 30px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: #999; gap: 8px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+    .layout { display: flex; height: calc(100vh - 30px); }
+    .sidebar { width: 260px; background: #252526; border-right: 1px solid #1a1a1a; font-size: 13px; overflow: auto; }
+    .sidebar h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #888; padding: 12px 16px 6px; font-weight: 600; }
+    .tree { padding: 0 8px 16px; line-height: 1.7; }
+    .tree .folder { color: #ccc; padding-left: 8px; }
+    .tree .file { color: #9cdcfe; padding-left: 24px; font-size: 12.5px; }
+    .tree .file.active { background: #37373d; border-radius: 4px; color: #fff; }
+    .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .tabs { display: flex; background: #2d2d2d; border-bottom: 1px solid #1a1a1a; }
+    .tab { padding: 8px 16px; font-size: 13px; background: #1e1e1e; color: #fff; border-right: 1px solid #1a1a1a; }
+    .tab.dim { background: #2d2d2d; color: #888; }
+    .code { flex: 1; overflow: auto; padding: 16px 0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.55; }
+    .ln { display: flex; }
+    .ln-num { width: 48px; text-align: right; padding-right: 16px; color: #858585; user-select: none; flex: none; }
+    .ln-code { white-space: pre; color: #d4d4d4; }
+    .kw { color: #569cd6; } .fn { color: #dcdcaa; } .str { color: #ce9178; } .cm { color: #6a9955; } .tag { color: #4ec9b0; }
+    .path-bar { background: #007acc; color: #fff; font-size: 12px; padding: 4px 12px; }
+    .badge { margin-left: auto; background: #0e639c; padding: 2px 8px; border-radius: 4px; font-size: 11px; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    shelfsense-inventory — Cursor
+    <span class="badge">React + Vite</span>
+  </div>
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Explorer</h3>
+      <div class="tree">
+        <div class="folder">📁 shelfsense-inventory</div>
+        <div class="folder">&nbsp;&nbsp;📁 src</div>
+        <div class="file active">&nbsp;&nbsp;&nbsp;&nbsp;📄 App.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;📄 main.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;📄 index.css</div>
+        <div class="folder">&nbsp;&nbsp;&nbsp;&nbsp;📁 components</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 auth/AuthPage.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 layout/Sidebar.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 views/DashboardView.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 ui/ErrorBoundary.jsx</div>
+        <div class="folder">&nbsp;&nbsp;&nbsp;&nbsp;📁 context</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 AppContext.jsx</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 AuthContext.jsx</div>
+        <div class="folder">&nbsp;&nbsp;&nbsp;&nbsp;📁 lib</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 forecast.js</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 users.js</div>
+        <div class="folder">&nbsp;&nbsp;&nbsp;&nbsp;📁 data</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 products.js</div>
+        <div class="file">&nbsp;&nbsp;&nbsp;&nbsp;📁 hooks</div>
+        <div class="file">&nbsp;&nbsp;📄 package.json</div>
+        <div class="file">&nbsp;&nbsp;📄 README.md</div>
+      </div>
+    </aside>
+    <main class="editor">
+      <div class="path-bar">src › App.jsx</div>
+      <div class="tabs">
+        <div class="tab">App.jsx</div>
+        <div class="tab dim">AuthPage.jsx</div>
+        <div class="tab dim">DashboardView.jsx</div>
+      </div>
+      <div class="code" id="code"></div>
+    </main>
+  </div>
+  <script>
+    const lines = [
+      [1, '<span class="kw">import</span> { useEffect } <span class="kw">from</span> <span class="str">"react"</span>;'],
+      [2, '<span class="kw">import</span> AuthPage <span class="kw">from</span> <span class="str">"./components/auth/AuthPage"</span>;'],
+      [3, '<span class="kw">import</span> Sidebar <span class="kw">from</span> <span class="str">"./components/layout/Sidebar"</span>;'],
+      [4, '<span class="kw">import</span> Topbar <span class="kw">from</span> <span class="str">"./components/layout/Topbar"</span>;'],
+      [5, '<span class="cm">// ... layout, UI, and view imports</span>'],
+      [6, '<span class="kw">import</span> { AppProvider, useApp } <span class="kw">from</span> <span class="str">"./context/AppContext"</span>;'],
+      [7, '<span class="kw">import</span> { AuthProvider, useAuth } <span class="kw">from</span> <span class="str">"./context/AuthContext"</span>;'],
+      [8, ''],
+      [9, '<span class="kw">const</span> VIEWS = { dashboard, analytics, inventory, forecast, alerts, reorder, scenarios };'],
+      [10, ''],
+      [11, '<span class="kw">function</span> <span class="fn">AppShell</span>() {'],
+      [12, '  <span class="kw">const</span> { products, currentView, loading, toasts } = <span class="fn">useApp</span>();'],
+      [13, '  <span class="kw">return</span> ('],
+      [14, '    &lt;<span class="tag">div</span> className=<span class="str">"app"</span>&gt;'],
+      [15, '      &lt;<span class="tag">Sidebar</span> /&gt;'],
+      [16, '      &lt;<span class="tag">Topbar</span> /&gt;'],
+      [17, '      &lt;<span class="tag">ViewComponent</span> /&gt;  <span class="cm">// Dashboard, Analytics, etc.</span>'],
+      [18, '    &lt;/<span class="tag">div</span>&gt;'],
+      [19, '  );'],
+      [20, '}'],
+      [21, ''],
+      [22, '<span class="kw">export default function</span> <span class="fn">App</span>() {'],
+      [23, '  <span class="kw">return</span> ('],
+      [24, '    &lt;<span class="tag">ErrorBoundary</span>&gt;'],
+      [25, '      &lt;<span class="tag">AuthProvider</span>&gt;  <span class="cm">// Login + Register</span>'],
+      [26, '        &lt;<span class="tag">AuthenticatedApp</span> /&gt;'],
+      [27, '      &lt;/<span class="tag">AuthProvider</span>&gt;'],
+      [28, '    &lt;/<span class="tag">ErrorBoundary</span>&gt;'],
+      [29, '  );'],
+      [30, '}'],
+    ];
+    document.getElementById('code').innerHTML = lines.map(([n, c]) =>
+      `<div class="ln"><span class="ln-num">${n}</span><span class="ln-code">${c}</span></div>`
+    ).join('');
+  </script>
+</body>
+</html>
